@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>·</title>
+<style>
+  :root {
+    --bg: #f2efe7;
+    --ink: #16332c;
+    --accent: #2f7d66;
+    --line: #b9c9bf;
+    --err: #b0485f;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0e1c19;
+      --ink: #efe9da;
+      --accent: #7fcfb1;
+      --line: #2c4741;
+      --err: #e08a9c;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: max(24px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom));
+    font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  main {
+    width: 100%;
+    max-width: 640px;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: clamp(28px, 6vh, 56px);
+  }
+  input {
+    width: 100%;
+    background: transparent;
+    border: 0;
+    border-bottom: 2px solid var(--line);
+    border-radius: 0;
+    outline: none;
+    padding: 8px 0 14px;
+    color: var(--ink);
+    caret-color: var(--accent);
+    font: inherit;
+    font-size: clamp(32px, 7vw, 56px);
+    text-align: center;
+    transition: border-color .25s ease;
+  }
+  input:focus { border-bottom-color: var(--accent); }
+  #out {
+    min-height: 1.3em;
+    text-align: center;
+    font-size: clamp(36px, 9vw, 80px);
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    overflow-wrap: anywhere;
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity .3s ease, transform .3s ease;
+  }
+  #out.show { opacity: 1; transform: none; }
+  #out.err { color: var(--err); font-size: clamp(26px, 6vw, 44px); }
+</style>
+</head>
+<body>
+<main>
+  <input id="n" type="text" inputmode="numeric" autocomplete="off" autocapitalize="off"
+         spellcheck="false" aria-label="n" autofocus>
+  <div id="out" aria-live="polite"></div>
+</main>
+
+<script>
+  const MONTHS = ["янв","фев","мар","апр","май","июн","июл","авг","сен","окт","ноя","дек"];
+  const input = document.getElementById("n");
+  const out = document.getElementById("out");
+
+  function render() {
+    const v = input.value.trim();
+    out.classList.remove("err");
+    if (v === "") { out.classList.remove("show"); return; }
+
+    if (!/^-?\d+$/.test(v)) { return showError(); }
+
+    const n = Number(v);
+    // День 1 = 1 февраля 2016 (так 2 → "2 фев 2016")
+    const d = new Date(Date.UTC(2016, 1, 1 + (n - 1)));
+    if (!Number.isSafeInteger(n) || isNaN(d.getTime())) { return showError(); }
+
+    out.textContent = d.getUTCDate() + " " + MONTHS[d.getUTCMonth()] + " " + d.getUTCFullYear();
+    out.classList.add("show");
+  }
+
+  function showError() {
+    out.textContent = "Неверный ввод";
+    out.classList.add("err", "show");
+  }
+
+  input.addEventListener("input", render);
+</script>
+</body>
+</html>
